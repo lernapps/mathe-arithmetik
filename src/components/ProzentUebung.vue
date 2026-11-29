@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // Die Eingabe einer Prozent-Aufgabe: Text, Bild zur Aufgabe, Felder. Sie meldet jede Änderung der Felder mit eingabe
 // (undefined, solange alle leer sind); die Übung der Seite (ProzentProzentwert.vue und die anderen) gibt sie als
-// answer weiter, und der explainer zeichnet „Prüfen“ darunter. Nach einer geprüften falschen Antwort (checked) zeigt
-// sie den Tipp und „Lösung zeigen“ (Rechenweg und das gelöste Bild), nach einer richtigen das gelöste Bild. Kein Block.
-import { computed, reactive, ref, useId, watch } from "vue";
+// answer weiter, und der explainer zeichnet „Prüfen“ und „Lösung zeigen“ samt Rechenweg darunter. Nach einer geprüften
+// falschen Antwort (checked) zeigt sie den Tipp, nach einer richtigen das gelöste Bild. Kein Block.
+import { computed, reactive, useId, watch } from "vue";
 import ProzentBild from "./ProzentBild.vue";
 import { type Antworten, type Aufgabe, check, hatEingabe } from "./ProzentAufgabe.ts";
 
@@ -15,18 +15,8 @@ const aufgabe = computed(() => props.aufgabe as Aufgabe);
 const name = useId();
 
 const antworten = reactive<Antworten>(Object.fromEntries(aufgabe.value.felder.map((feld) => [feld.id, ""])));
-const loesungOffen = ref(false);
-// einmal geprüft, bleibt „Lösung zeigen“, auch wenn das Kind die Antwort danach ändert
-const geprueft = ref(false);
-watch(
-  () => props.checked,
-  (jetzt) => {
-    if (jetzt) geprueft.value = true;
-  },
-);
-// geprüft und richtig: die Übung prüft selbst, um das gelöste Bild zu zeigen; die Rückmeldung gibt der explainer
+// geprüft und richtig: die Übung prüft selbst, um das gelöste Bild zu zeigen; Rückmeldung und Lösung gibt der explainer
 const richtig = computed(() => props.checked && check(aufgabe.value, antworten));
-const geloest = computed(() => richtig.value || loesungOffen.value);
 
 watch(antworten, () => emit("eingabe", hatEingabe(antworten) ? { ...antworten } : undefined));
 </script>
@@ -35,7 +25,7 @@ watch(antworten, () => emit("eingabe", hatEingabe(antworten) ? { ...antworten } 
   <div class="question prozent-uebung">
     <p class="prozent-text">{{ aufgabe.text }}</p>
     <figure class="prozent-bild">
-      <ProzentBild :bild="geloest ? aufgabe.bildGeloest : aufgabe.bild" />
+      <ProzentBild :bild="richtig ? aufgabe.bildGeloest : aufgabe.bild" />
       <figcaption>Bild zur Aufgabe</figcaption>
     </figure>
     <div class="prozent-felder">
@@ -67,18 +57,8 @@ watch(antworten, () => emit("eingabe", hatEingabe(antworten) ? { ...antworten } 
           </label>
         </fieldset>
       </template>
-      <p v-if="geprueft && !geloest" class="question-actions">
-        <button type="button" class="question-solve" @click="loesungOffen = true">Lösung zeigen</button>
-      </p>
     </div>
-    <p v-if="checked && !geloest" class="prozent-tipp"><strong>Tipp:</strong> {{ aufgabe.tipp }}</p>
-    <div v-if="geloest" class="prozent-loesung">
-      <p v-if="loesungOffen && !richtig">{{ aufgabe.richtig }}</p>
-      <p>Rechenweg:</p>
-      <ul>
-        <li v-for="(zeile, i) in aufgabe.rechenweg" :key="i">{{ zeile }}</li>
-      </ul>
-    </div>
+    <p v-if="checked && !richtig" class="prozent-tipp"><strong>Tipp:</strong> {{ aufgabe.tipp }}</p>
   </div>
 </template>
 
