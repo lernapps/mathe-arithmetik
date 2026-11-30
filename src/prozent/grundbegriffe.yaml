@@ -30,7 +30,9 @@ blocks:
           Personen) und ist meist kleiner als der Grundwert.
       - type: definition
         term: Prozentsatz
-        explanation: Der Prozentsatz $p\,\%$ ist der Anteil in Hundertsteln. Er ist die Zahl mit dem %-Zeichen.
+        explanation: >-
+          Prozent heißt Hundertstel: 12 % sind 12 von 100, also $\frac{12}{100} = 0{,}12$. Der Prozentsatz $p\,\%$ ist der Anteil in
+          Hundertsteln. Er ist die Zahl mit dem %-Zeichen.
       - type: table
         caption: Die drei Größen und woran du sie erkennst
         header: [Größe, Bedeutung und Erkennung]
